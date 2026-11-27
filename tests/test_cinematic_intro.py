@@ -61,20 +61,18 @@ def test_local_three_and_gsap_libraries():
     assert os.path.getsize(gsap_path) > 30000
 
 
-def test_html_markup_integration():
-    """Verify index.html and frontend/index.html have the intro container, canvas, and gateway."""
+def test_eagle_intro_removed_from_entrance():
+    """Verify index.html and frontend/index.html open directly to dashboard without eagle intro overlay."""
     for filename in ["index.html", os.path.join("frontend", "index.html")]:
         file_path = os.path.join(BASE_DIR, filename)
         assert os.path.exists(file_path), f"{filename} not found"
         with open(file_path, "r", encoding="utf-8") as f:
             content = f.read()
 
-        assert "cinematic_intro.css" in content, f"{filename} missing cinematic_intro.css"
-        assert 'id="falcon-cinematic-intro"' in content, f"{filename} missing intro container"
-        assert 'id="intro-webgl-canvas"' in content, f"{filename} missing webgl canvas"
-        assert 'id="enter-falcon-btn"' in content, f"{filename} missing enter falcon button"
-        assert 'id="intro-title-overlay"' in content, f"{filename} missing title overlay"
-        assert "cinematic_intro.js" in content, f"{filename} missing cinematic_intro.js"
+        assert 'id="falcon-cinematic-intro"' not in content, f"{filename} still contains eagle intro container"
+        assert 'id="intro-gateway"' not in content, f"{filename} still contains intro gateway"
+        assert 'id="enter-falcon-btn"' not in content, f"{filename} still contains enter button"
+        assert 'id="app-container"' in content, f"{filename} missing app-container"
 
 
 def test_prohibited_controls_removed():
