@@ -10,69 +10,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="./css/style.css" />
-  <link rel="stylesheet" href="./css/cinematic_intro.css" />
 </head>
 <body>
-
-  <!-- ====================================================================
-       FALCON EYE — ULTRA-REALISTIC CINEMATIC 3D EAGLE OPENING ANIMATION
-       ==================================================================== -->
-  <div id="falcon-cinematic-intro" aria-label="Falcon Eye Cinematic Opening">
-    <!-- 16:9 Cinema Letterbox Bars -->
-    <div class="cinema-bars cinema-bar-top"></div>
-    <div class="cinema-bars cinema-bar-bottom"></div>
-
-    <!-- WebGL Three.js Canvas -->
-    <canvas id="intro-webgl-canvas"></canvas>
-
-    <!-- Extreme Macro Eye Container (Scene 3 - 7 Second Hold) -->
-    <div id="intro-macro-eye">
-      <div class="iris-reflection-vignette"></div>
-    </div>
-
-    <!-- Digital Tactical Radar System & Anamorphic Light Streaks (Scene 4) -->
-    <div class="digital-radar-system">
-      <div class="radar-ring radar-ring-1"></div>
-      <div class="radar-ring radar-ring-2"></div>
-      <div class="radar-ring radar-ring-3"></div>
-      <div class="radar-crosshair-h"></div>
-      <div class="radar-crosshair-v"></div>
-    </div>
-    <div class="light-streak"></div>
-
-    <!-- Gateway Trigger (Web Audio Autoplay & Immersion) -->
-    <div id="intro-gateway">
-      <div class="gateway-brand-badge">
-        <div class="gateway-ai-eye">
-          <i class="fa-solid fa-eye"></i>
-        </div>
-      </div>
-      <div class="gateway-title">FALCON <span>EYE</span></div>
-      <div class="gateway-tagline">SMART PUBLIC SAFETY & AI UAV</div>
-
-      <button id="enter-falcon-btn" class="enter-falcon-btn" aria-label="Enter Falcon Eye Experience">
-        <i class="fa-solid fa-play"></i> LAUNCH EXPERIENCE
-      </button>
-
-      <div class="gateway-hint">Press Enter, Space, or Click to Begin</div>
-    </div>
-
-    <!-- Warp & Flash Overlay -->
-    <div id="intro-warp-flash"></div>
-
-    <!-- Cinematic Metallic Title Reveal Overlay (Scene 4) -->
-    <div id="intro-title-overlay">
-      <div class="cinematic-hud-brackets">
-        <div class="title-brand-icon">
-          <i class="fa-solid fa-eye"></i>
-        </div>
-        <div class="title-light-sweep"></div>
-        <h1 class="title-main-glow">FALCON <span>EYE</span></h1>
-        <div class="title-subtitle">SMART PUBLIC SAFETY & AI UAV</div>
-        <div class="title-tagline">See Sooner. Coordinate Smarter.</div>
-      </div>
-    </div>
-  </div>
 
   <div id="app-container" class="sidebar-collapsed">
 
@@ -1033,23 +972,6 @@
   <script src="./js/telemetry.js"></script>
   <script src="./js/demo.js"></script>
   <script src="./js/app.js"></script>
-
-  <!-- Three.js & GSAP Engines (Local with CDN fallback) -->
-  <script src="./js/three.min.js"></script>
-  <script>
-    if (typeof THREE === 'undefined') {
-      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\\/script>');
-    }
-  </script>
-  <script src="./js/gsap.min.js"></script>
-  <script>
-    if (typeof gsap === 'undefined') {
-      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"><\\/script>');
-    }
-  </script>
-
-  <!-- Cinematic 3D Eagle Opening Script -->
-  <script src="./js/cinematic_intro.js"></script>
 
 </body>
 </html>
