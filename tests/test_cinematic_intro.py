@@ -61,17 +61,34 @@ def test_local_three_and_gsap_libraries():
     assert os.path.getsize(gsap_path) > 30000
 
 
-def test_eagle_intro_removed_from_entrance():
-    """Verify index.html and frontend/index.html open directly to dashboard without eagle intro overlay."""
+def test_cinematic_intro_markup_integration():
+    """Verify index.html and frontend/index.html contain the active cinematic intro container and exact text."""
     for filename in ["index.html", os.path.join("frontend", "index.html")]:
         file_path = os.path.join(BASE_DIR, filename)
         assert os.path.exists(file_path), f"{filename} not found"
         with open(file_path, "r", encoding="utf-8") as f:
             content = f.read()
 
-        assert 'id="falcon-cinematic-intro"' not in content, f"{filename} still contains eagle intro container"
-        assert 'id="intro-gateway"' not in content, f"{filename} still contains intro gateway"
-        assert 'id="enter-falcon-btn"' not in content, f"{filename} still contains enter button"
+        # Stylesheet & Overlay container
+        assert "cinematic_intro.css" in content, f"{filename} missing cinematic_intro.css"
+        assert 'id="falcon-cinematic-intro"' in content, f"{filename} missing eagle intro container"
+        assert 'id="intro-webgl-canvas"' in content, f"{filename} missing webgl canvas"
+        assert 'id="intro-macro-eye"' in content, f"{filename} missing macro eye container"
+        assert 'class="digital-radar-system"' in content, f"{filename} missing radar system"
+        assert 'id="intro-title-overlay"' in content, f"{filename} missing title overlay"
+
+        # Exact Required Typography (Scene 4)
+        assert "FALCON" in content and "EYE" in content, f"{filename} missing FALCON EYE title"
+        assert "SMART PUBLIC SAFETY & AI UAV" in content, f"{filename} missing exact tagline"
+        assert "See Sooner. Coordinate Smarter." in content, f"{filename} missing exact secondary tagline"
+
+        # Gateway & Scripts
+        assert 'id="enter-falcon-btn"' in content, f"{filename} missing launch button"
+        assert "three.min.js" in content, f"{filename} missing three.min.js script"
+        assert "gsap.min.js" in content, f"{filename} missing gsap.min.js script"
+        assert "cinematic_intro.js" in content, f"{filename} missing cinematic_intro.js script"
+
+        # Dashboard container intact
         assert 'id="app-container"' in content, f"{filename} missing app-container"
 
 
@@ -90,20 +107,29 @@ def test_prohibited_controls_removed():
 
 
 def test_cinematic_intro_js_logic():
-    """Verify cinematic_intro.js implements all key animation and audio phases."""
+    """Verify cinematic_intro.js implements all 5 scenes, 8 audio layers, and kinematics."""
     intro_js_path = os.path.join(JS_DIR, "cinematic_intro.js")
     assert os.path.exists(intro_js_path), "cinematic_intro.js missing"
     with open(intro_js_path, "r", encoding="utf-8") as f:
         code = f.read()
 
-    # 1. Sound system & authentic eagle call
+    # 1. 8-Layer Sound system & authentic eagle call
     assert "bald_eagle_call.mp3" in code
     assert "cinematicImpact" in code
     assert "wingFlap" in code
     assert "windAmbience" in code
+    assert "playAtmosphericWind" in code
+    assert "playWingFlapBurst" in code
+    assert "playFaceWhoosh" in code
+    assert "playSubBassRiser" in code
+    assert "startHeartbeat" in code
+    assert "playCinematicImpact" in code
+    assert "playLogoShimmer" in code
+    assert "fadeAll" in code
 
-    # 2. Eagle 3D anatomy
+    # 2. Eagle 3D anatomy & photorealistic textures
     assert "buildEagleModel" in code
+    assert "createPlumageTexture" in code
     assert "headNeckGroup" in code
     assert "lowerBeak" in code
     assert "leftWing" in code and "rightWing" in code
@@ -113,9 +139,13 @@ def test_cinematic_intro_js_logic():
     assert "updateEagleKinematics" in code
     assert "beakOpen" in code
     assert "FlightState" in code
+    assert "headTiltRightEye" in code
 
-    # 4. Cinematic Timeline phases
+    # 4. 5-Scene Cinematic Timeline & Macro Eye Zoom (Scene 3 hold)
     assert "startCinematicTimeline" in code
+    assert "intro-macro-eye" in code
     assert "hyperspaceParticles" in code
+    assert "digital-radar-system" in code
     assert "title-active" in code
     assert "launchFalconEyeExperience" in code
+    assert "finishIntro" in code

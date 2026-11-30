@@ -1,28 +1,42 @@
 /**
- * FALCON EYE — ULTRA-REALISTIC 3D CINEMATIC EAGLE FLIGHT OPENING
+ * FALCON EYE — ULTRA-REALISTIC PHOTOREALISTIC CINEMATIC 3D EAGLE OPENING ANIMATION
  * 
- * Cinematic Workflow:
- * 1. Dark Cinematic Navy Sky & Volumetric Clouds
- * 2. Realistic Eagle Entrance from Top-Right Corner with Articulated Wing Kinematics
- * 3. Authentic Bald Eagle Vocalization with Synchronized Beak Articulation
- * 4. Center Hover, Natural Banking Turn & Direct Camera Eye Contact
- * 5. Extreme Macro Zoom into Eagle Eye Pupil & Hyperspace Cyber-Vortex
- * 6. Metallic "FALCON EYE" Title Reveal with Electric Cyan Light Sweep & Sub-Bass Impact
- * 7. Seamless Transition into Existing Falcon Eye Homepage & Dashboard
+ * Choreography:
+ * SCENE 1 (0–4s): Dark Navy Sky & Clouds, Majestic Bald Eagle Enters from Top-Right Corner,
+ *                 Flies Diagonally to Center with Natural Powerful Wing Flaps & Feather Movement.
+ * SCENE 2 (4–6s): Eagle Suspended in Center, Body Facing Camera, Head Rotates Straight at Viewer,
+ *                 Piercing Golden Eyes, Wide Spread Wings, Wind Effects, Camera Push-In.
+ * SCENE 3 (4–9s / Hold 7s): Extreme Macro Eye Zoom into Right Golden Eye, Highly Detailed Iris,
+ *                 Black Pupil & Reflections, Fills Entire Screen, Held for 7 Full Seconds.
+ * SCENE 4 (9–12s+): Light Flare inside Iris, Morphs into Deep Navy Cyber Environment,
+ *                 FALCON EYE Metallic Title Reveal, Radar Rings, Blue Light Streaks.
+ * SCENE 5 (12–15s+): Seamless Transition Fading into Existing Falcon Eye Dashboard.
+ * 
+ * Sound Design (8 Layers):
+ * 1. Deep Atmospheric Wind & Storm Ambience
+ * 2. Realistic Eagle Wing-Flap Air Displacements
+ * 3. Natural Feather Movement, Wind Rush & Authentic Eagle Calls
+ * 4. Face Turn Soft Cinematic Whoosh
+ * 5. Deep Rising Sub-Bass Riser & Heartbeat Pulses
+ * 6. Eye Reveal Powerful Cinematic Impact Sound
+ * 7. Logo Reveal Premium Electronic Metallic Shimmer
+ * 8. Website Transition Smooth Fading Sound
  */
 
 (function () {
   'use strict';
 
-  // State
+  // Core State
   let scene, camera, renderer, animationFrameId;
   let eagleRoot, torso, headNeckGroup, lowerBeak, leftWing, rightWing, tailGroup;
   let leftPrimaries = [], rightPrimaries = [];
-  let clouds = [], hyperspaceParticles;
+  let clouds = [], hyperspaceParticles, windParticles;
   let audioContext = null;
+  let masterGain = null;
   let sounds = {};
   let isAnimationRunning = false;
   let introTimeline = null;
+  let heartbeatInterval = null;
 
   // Dynamic Asset Resolver
   function getAssetBase() {
@@ -32,7 +46,6 @@
     return './frontend/assets/';
   }
 
-  // Configuration
   const BASE = getAssetBase();
   const CONFIG = {
     audio: {
@@ -50,7 +63,7 @@
   };
 
   /**
-   * Sound Engine — Supports Web Audio API & HTML5 Audio Fallback
+   * Sound Engine — Web Audio API Synthesizer + HTML5 Audio Elements
    */
   const SoundEngine = {
     init: function () {
@@ -58,6 +71,19 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) {
           audioContext = new AudioCtx();
+          masterGain = audioContext.createGain();
+          masterGain.gain.setValueAtTime(1.0, audioContext.currentTime);
+
+          // Dynamics Compressor for cinematic master clarity
+          const compressor = audioContext.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-18, audioContext.currentTime);
+          compressor.knee.setValueAtTime(24, audioContext.currentTime);
+          compressor.ratio.setValueAtTime(6, audioContext.currentTime);
+          compressor.attack.setValueAtTime(0.003, audioContext.currentTime);
+          compressor.release.setValueAtTime(0.25, audioContext.currentTime);
+
+          masterGain.connect(compressor);
+          compressor.connect(audioContext.destination);
         }
       } catch (e) {
         console.warn('[FalconEye Intro] Web Audio Context creation failed:', e);
@@ -72,7 +98,13 @@
       }
     },
 
-    play: function (key, volume = 1.0, loop = false) {
+    resumeContext: function () {
+      if (audioContext && audioContext.state === 'suspended') {
+        audioContext.resume().catch(e => console.warn(e));
+      }
+    },
+
+    playAudioFile: function (key, volume = 1.0, loop = false) {
       if (!sounds[key]) return;
       try {
         const audio = sounds[key];
@@ -82,7 +114,7 @@
         const playPromise = audio.play();
         if (playPromise !== undefined) {
           playPromise.catch(err => {
-            console.warn(`[FalconEye Intro] Audio autoplay prevented for ${key}:`, err);
+            console.warn(`[FalconEye Intro] Audio playback prevented for ${key}:`, err);
           });
         }
       } catch (e) {
@@ -90,7 +122,7 @@
       }
     },
 
-    stop: function (key) {
+    stopAudioFile: function (key) {
       if (sounds[key]) {
         try {
           sounds[key].pause();
@@ -99,70 +131,289 @@
       }
     },
 
-    fadeOut: function (key, duration = 1.0) {
-      if (!sounds[key]) return;
-      const audio = sounds[key];
-      const startVol = audio.volume;
-      const startTime = performance.now();
-      function step() {
-        const elapsed = (performance.now() - startTime) / 1000;
-        if (elapsed < duration) {
-          audio.volume = Math.max(0, startVol * (1 - elapsed / duration));
-          requestAnimationFrame(step);
-        } else {
-          audio.volume = 0;
-          audio.pause();
+    // 1. Deep Atmospheric Wind & Storm Ambience
+    playAtmosphericWind: function () {
+      this.playAudioFile('windAmbience', 0.65, true);
+      if (!audioContext) return;
+      try {
+        const bufferSize = 2 * audioContext.sampleRate;
+        const noiseBuffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          output[i] = (b0 + b1 + b2) * 0.04;
         }
+        const whiteNoise = audioContext.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+        whiteNoise.loop = true;
+
+        const filter = audioContext.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(160, audioContext.currentTime);
+
+        const windGain = audioContext.createGain();
+        windGain.gain.setValueAtTime(0.18, audioContext.currentTime);
+
+        whiteNoise.connect(filter);
+        filter.connect(windGain);
+        windGain.connect(masterGain);
+        whiteNoise.start(0);
+      } catch (e) {}
+    },
+
+    // 2. Realistic Eagle Wing-Flap Air Displacements
+    playWingFlapBurst: function (strength = 1.0) {
+      this.playAudioFile('wingFlap', 0.45 * strength);
+      if (!audioContext) return;
+      try {
+        const now = audioContext.currentTime;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const filter = audioContext.createBiquadFilter();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(95, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.22);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(140, now);
+
+        gain.gain.setValueAtTime(0.28 * strength, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } catch (e) {}
+    },
+
+    // 3. Authentic Bald Eagle Vocalization
+    playEagleCall: function () {
+      this.playAudioFile('eagleCall', 1.0);
+    },
+
+    // 4. Face Turn Soft Cinematic Whoosh
+    playFaceWhoosh: function () {
+      if (!audioContext) return;
+      try {
+        const now = audioContext.currentTime;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const filter = audioContext.createBiquadFilter();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(120, now);
+        osc.frequency.exponentialRampToValueAtTime(340, now + 0.4);
+        osc.frequency.exponentialRampToValueAtTime(80, now + 0.9);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(280, now);
+        filter.Q.setValueAtTime(3.0, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + 0.95);
+      } catch (e) {}
+    },
+
+    // 5. Deep Rising Sub-Bass Riser
+    playSubBassRiser: function (duration = 2.5) {
+      if (!audioContext) return;
+      try {
+        const now = audioContext.currentTime;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(42, now);
+        osc.frequency.exponentialRampToValueAtTime(145, now + duration);
+
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.linearRampToValueAtTime(0.38, now + duration * 0.85);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      } catch (e) {}
+    },
+
+    // 5b. Heartbeat Bass Pulse (55 BPM double-thump)
+    startHeartbeat: function () {
+      if (heartbeatInterval) clearInterval(heartbeatInterval);
+      const playThump = (freq, vol, decay) => {
+        if (!audioContext) return;
+        try {
+          const now = audioContext.currentTime;
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(28, now + decay);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + decay);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + decay);
+        } catch (e) {}
+      };
+
+      heartbeatInterval = setInterval(() => {
+        if (!isAnimationRunning) {
+          clearInterval(heartbeatInterval);
+          return;
+        }
+        playThump(52, 0.32, 0.18);
+        setTimeout(() => {
+          playThump(46, 0.22, 0.22);
+        }, 180);
+      }, 1080);
+    },
+
+    stopHeartbeat: function () {
+      if (heartbeatInterval) {
+        clearInterval(heartbeatInterval);
+        heartbeatInterval = null;
       }
-      step();
+    },
+
+    // 6. Eye Reveal Powerful Cinematic Impact Sound
+    playCinematicImpact: function () {
+      this.playAudioFile('cinematicImpact', 1.0);
+      if (!audioContext) return;
+      try {
+        const now = audioContext.currentTime;
+        const osc = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(85, now);
+        osc.frequency.exponentialRampToValueAtTime(30, now + 0.8);
+
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + 1.25);
+      } catch (e) {}
+    },
+
+    // 7. Logo Reveal Premium Electronic Metallic Shimmer
+    playLogoShimmer: function () {
+      if (!audioContext) return;
+      try {
+        const now = audioContext.currentTime;
+        [880, 1320, 1760, 2640].forEach((freq, idx) => {
+          const osc = audioContext.createOscillator();
+          const gain = audioContext.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.04);
+          gain.gain.linearRampToValueAtTime(0.08 / (idx + 1), now + idx * 0.04 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.04 + 1.4);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now + idx * 0.04);
+          osc.stop(now + idx * 0.04 + 1.5);
+        });
+      } catch (e) {}
+    },
+
+    // 8. Website Transition Smooth Fading Sound
+    fadeAll: function (duration = 1.4) {
+      this.stopHeartbeat();
+      if (sounds.windAmbience) {
+        const audio = sounds.windAmbience;
+        const startVol = audio.volume;
+        const startTime = performance.now();
+        const step = () => {
+          const elapsed = (performance.now() - startTime) / 1000;
+          if (elapsed < duration) {
+            audio.volume = Math.max(0, startVol * (1 - elapsed / duration));
+            requestAnimationFrame(step);
+          } else {
+            audio.volume = 0;
+            audio.pause();
+          }
+        };
+        step();
+      }
+
+      if (masterGain && audioContext) {
+        try {
+          masterGain.gain.setValueAtTime(masterGain.gain.value, audioContext.currentTime);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + duration);
+        } catch (e) {}
+      }
     }
   };
 
   /**
-   * Create Texture Canvas for Procedural Eagle Feathers
+   * Procedural Plumage Texture Generator
    */
-  function createFeatherTexture(isWhite = false) {
+  function createPlumageTexture(isWhite = false) {
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = 1024;
+    canvas.height = 1024;
     const ctx = canvas.getContext('2d');
 
-    // Base plumage tone
     if (isWhite) {
+      // Natural bald eagle white crown plumage
       ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(0, 0, 512, 512);
+      ctx.fillRect(0, 0, 1024, 1024);
 
-      // Feather striations (light silver & soft cream)
-      for (let i = 0; i < 400; i++) {
-        const y = Math.random() * 512;
-        const len = 40 + Math.random() * 80;
-        const x = Math.random() * 512;
-        ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(226, 232, 240, 0.45)' : 'rgba(203, 213, 225, 0.35)';
-        ctx.lineWidth = 1 + Math.random() * 1.5;
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + len, y + (Math.random() - 0.5) * 6);
-        ctx.stroke();
-      }
-    } else {
-      // Dark brown raptor body feathers
-      const grad = ctx.createLinearGradient(0, 0, 512, 512);
-      grad.addColorStop(0, '#1E140C');
-      grad.addColorStop(0.5, '#2D1F13');
-      grad.addColorStop(1, '#150E09');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, 512, 512);
-
-      // Individual feather quill barbs
-      for (let i = 0; i < 600; i++) {
-        const y = Math.random() * 512;
-        const len = 30 + Math.random() * 70;
-        const x = Math.random() * 512;
-        ctx.strokeStyle = Math.random() > 0.4 ? 'rgba(84, 58, 38, 0.4)' : 'rgba(15, 10, 6, 0.6)';
-        ctx.lineWidth = 1 + Math.random() * 1.8;
+      // Fine barbule striations with subtle silver shadow
+      for (let i = 0; i < 900; i++) {
+        const y = Math.random() * 1024;
+        const len = 40 + Math.random() * 120;
+        const x = Math.random() * 1024;
+        ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(226, 232, 240, 0.5)' : 'rgba(203, 213, 225, 0.4)';
+        ctx.lineWidth = 1 + Math.random() * 1.6;
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x + len, y + (Math.random() - 0.5) * 8);
+        ctx.stroke();
+      }
+    } else {
+      // Realistic dark-brown raptor flight feathers
+      const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
+      grad.addColorStop(0, '#1A120A');
+      grad.addColorStop(0.3, '#2A1C12');
+      grad.addColorStop(0.7, '#1F140D');
+      grad.addColorStop(1, '#110B07');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      // Distinct quill barbs
+      for (let i = 0; i < 1400; i++) {
+        const y = Math.random() * 1024;
+        const len = 35 + Math.random() * 110;
+        const x = Math.random() * 1024;
+        ctx.strokeStyle = Math.random() > 0.4 ? 'rgba(78, 52, 34, 0.45)' : 'rgba(10, 7, 4, 0.65)';
+        ctx.lineWidth = 1 + Math.random() * 2.0;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + len, y + (Math.random() - 0.5) * 10);
         ctx.stroke();
       }
     }
@@ -179,165 +430,164 @@
   function buildEagleModel() {
     eagleRoot = new THREE.Group();
 
-    const brownTexture = createFeatherTexture(false);
-    const whiteTexture = createFeatherTexture(true);
+    const brownPlumage = createPlumageTexture(false);
+    const whitePlumage = createPlumageTexture(true);
 
-    // Materials
+    // Raptor Materials with wildlife sheen
     const bodyMaterial = new THREE.MeshStandardMaterial({
-      color: 0x332215,
-      map: brownTexture,
-      roughness: 0.65,
-      metalness: 0.05
+      color: 0x2A1B10,
+      map: brownPlumage,
+      roughness: 0.72,
+      metalness: 0.04
     });
 
     const headMaterial = new THREE.MeshStandardMaterial({
       color: 0xFFFFFF,
-      map: whiteTexture,
-      roughness: 0.55,
+      map: whitePlumage,
+      roughness: 0.52,
       metalness: 0.02
     });
 
     const beakMaterial = new THREE.MeshStandardMaterial({
-      color: 0xF59E0B, // Golden yellow
-      roughness: 0.3,
-      metalness: 0.15
+      color: 0xF59E0B, // Authentic golden raptor yellow
+      roughness: 0.28,
+      metalness: 0.12
     });
 
     const eyeOuterMaterial = new THREE.MeshStandardMaterial({
-      color: 0xFBBF24, // Intense amber iris
-      roughness: 0.1,
-      metalness: 0.3
+      color: 0xFBBF24, // Fierce golden amber iris
+      roughness: 0.08,
+      metalness: 0.25
     });
 
     const pupilMaterial = new THREE.MeshBasicMaterial({
-      color: 0x020617 // Deep black pupil
+      color: 0x02050B // Deep black pupil
     });
 
-    // 1. Aerodynamic Torso
-    const bodyGeo = new THREE.CylinderGeometry(0.7, 0.4, 2.6, 16, 8);
-    bodyGeo.scale(1.2, 1.0, 0.8);
+    // 1. Aerodynamic Muscular Torso
+    const bodyGeo = new THREE.CylinderGeometry(0.72, 0.38, 2.7, 18, 10);
+    bodyGeo.scale(1.22, 1.0, 0.82);
     bodyGeo.rotateX(Math.PI / 2);
     torso = new THREE.Mesh(bodyGeo, bodyMaterial);
     torso.position.set(0, 0, 0);
     eagleRoot.add(torso);
 
-    // Muscular chest contour
-    const chestGeo = new THREE.SphereGeometry(0.85, 16, 16);
-    chestGeo.scale(1.1, 0.9, 1.3);
+    // Keel / Deep Muscular Chest
+    const chestGeo = new THREE.SphereGeometry(0.88, 18, 18);
+    chestGeo.scale(1.15, 0.92, 1.35);
     const chest = new THREE.Mesh(chestGeo, bodyMaterial);
-    chest.position.set(0, -0.15, 0.5);
+    chest.position.set(0, -0.16, 0.52);
     torso.add(chest);
 
-    // 2. White Feathered Tail
+    // 2. White Feathered Tail Fans
     tailGroup = new THREE.Group();
-    tailGroup.position.set(0, 0.1, -1.3);
-    for (let i = -3; i <= 3; i++) {
-      const featherGeo = new THREE.BoxGeometry(0.22, 0.03, 1.2);
-      featherGeo.translate(0, 0, -0.6);
+    tailGroup.position.set(0, 0.12, -1.35);
+    for (let i = -4; i <= 4; i++) {
+      const featherGeo = new THREE.BoxGeometry(0.24, 0.025, 1.35);
+      featherGeo.translate(0, 0, -0.68);
       const feather = new THREE.Mesh(featherGeo, headMaterial);
-      feather.rotation.y = (i * 0.08);
-      feather.rotation.z = (i * 0.04);
+      feather.rotation.y = (i * 0.07);
+      feather.rotation.z = (i * 0.035);
       tailGroup.add(feather);
     }
     torso.add(tailGroup);
 
     // 3. Articulated White Feathered Head & Neck
     headNeckGroup = new THREE.Group();
-    headNeckGroup.position.set(0, 0.25, 1.2);
+    headNeckGroup.position.set(0, 0.28, 1.25);
 
-    // Neck
-    const neckGeo = new THREE.CylinderGeometry(0.5, 0.65, 0.9, 14);
+    // Neck with plumage gradient
+    const neckGeo = new THREE.CylinderGeometry(0.52, 0.68, 0.95, 16);
     neckGeo.rotateX(Math.PI / 3);
     const neck = new THREE.Mesh(neckGeo, headMaterial);
-    neck.position.set(0, 0.25, 0.3);
+    neck.position.set(0, 0.26, 0.32);
     headNeckGroup.add(neck);
 
     // Head
-    const headGeo = new THREE.SphereGeometry(0.52, 16, 16);
-    headGeo.scale(1.0, 1.05, 1.25);
+    const headGeo = new THREE.SphereGeometry(0.54, 18, 18);
+    headGeo.scale(1.02, 1.08, 1.28);
     const head = new THREE.Mesh(headGeo, headMaterial);
-    head.position.set(0, 0.65, 0.7);
+    head.position.set(0, 0.68, 0.72);
     headNeckGroup.add(head);
 
-    // Brow ridge for fierce eagle look
-    const browGeo = new THREE.BoxGeometry(0.78, 0.14, 0.38);
+    // Fierce Raptor Brow Ridge
+    const browGeo = new THREE.BoxGeometry(0.82, 0.15, 0.42);
     const brow = new THREE.Mesh(browGeo, headMaterial);
-    brow.position.set(0, 0.8, 0.85);
+    brow.position.set(0, 0.84, 0.88);
     headNeckGroup.add(brow);
 
-    // Sharp Intelligent Eyes (Left & Right)
-    [-0.32, 0.32].forEach((xPos, idx) => {
+    // Piercing Golden Eyes (Right & Left)
+    // idx 0 = left eye (-0.33), idx 1 = right eye (+0.33)
+    [-0.33, 0.33].forEach((xPos, idx) => {
       const eyePivot = new THREE.Group();
-      eyePivot.position.set(xPos, 0.72, 0.95);
+      eyePivot.position.set(xPos, 0.75, 0.98);
 
-      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12), eyeOuterMaterial);
-      sclera.scale.set(0.6, 1, 1);
+      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.125, 14, 14), eyeOuterMaterial);
+      sclera.scale.set(0.65, 1.0, 1.0);
       eyePivot.add(sclera);
 
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), pupilMaterial);
-      pupil.position.set(xPos > 0 ? 0.05 : -0.05, 0.01, 0.07);
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 12), pupilMaterial);
+      pupil.position.set(xPos > 0 ? 0.052 : -0.052, 0.01, 0.075);
       eyePivot.add(pupil);
 
-      // Corneal highlight reflection
+      // Specular Corneal Highlight
       const highlight = new THREE.Mesh(
-        new THREE.SphereGeometry(0.025, 8, 8),
+        new THREE.SphereGeometry(0.026, 8, 8),
         new THREE.MeshBasicMaterial({ color: 0xFFFFFF })
       );
-      highlight.position.set(xPos > 0 ? 0.06 : -0.06, 0.04, 0.09);
+      highlight.position.set(xPos > 0 ? 0.062 : -0.062, 0.045, 0.095);
       eyePivot.add(highlight);
 
       headNeckGroup.add(eyePivot);
     });
 
-    // 4. Hooked Beak with Articulated Lower Mandible
-    // Upper Beak (Hooked)
-    const upperBeakGeo = new THREE.ConeGeometry(0.2, 0.7, 10);
+    // 4. Yellow Hooked Beak & Articulated Lower Mandible
+    const upperBeakGeo = new THREE.ConeGeometry(0.21, 0.74, 12);
     upperBeakGeo.rotateX(Math.PI / 1.7);
     const upperBeak = new THREE.Mesh(upperBeakGeo, beakMaterial);
-    upperBeak.position.set(0, 0.62, 1.35);
-    upperBeak.scale.set(1.1, 1.3, 1.0);
+    upperBeak.position.set(0, 0.65, 1.4);
+    upperBeak.scale.set(1.12, 1.32, 1.02);
     headNeckGroup.add(upperBeak);
 
-    // Lower Mandible (Pivots open during call)
     lowerBeak = new THREE.Group();
-    lowerBeak.position.set(0, 0.48, 1.15);
-    const lowerBeakGeo = new THREE.ConeGeometry(0.16, 0.55, 8);
+    lowerBeak.position.set(0, 0.5, 1.2);
+    const lowerBeakGeo = new THREE.ConeGeometry(0.17, 0.58, 10);
     lowerBeakGeo.rotateX(Math.PI / 1.85);
     const lowerMesh = new THREE.Mesh(lowerBeakGeo, beakMaterial);
-    lowerMesh.position.set(0, 0, 0.22);
+    lowerMesh.position.set(0, 0, 0.24);
     lowerBeak.add(lowerMesh);
     headNeckGroup.add(lowerBeak);
 
     torso.add(headNeckGroup);
 
-    // 5. Dual Anatomically Articulated Wings (Left & Right)
+    // 5. Dual Extremely Long, Wide Wings (Left & Right)
     function buildWing(isLeft) {
       const wingSide = isLeft ? 1 : -1;
       const wingRoot = new THREE.Group();
-      wingRoot.position.set(wingSide * 0.65, 0.2, 0.2);
+      wingRoot.position.set(wingSide * 0.68, 0.22, 0.22);
 
-      // Inner Wing (Humerus bone & secondary flight feathers)
-      const innerGeo = new THREE.BoxGeometry(1.6, 0.08, 0.9);
-      innerGeo.translate(wingSide * 0.8, 0, -0.2);
+      // Inner Wing (Humerus bone & secondaries)
+      const innerGeo = new THREE.BoxGeometry(2.1, 0.08, 1.05);
+      innerGeo.translate(wingSide * 1.05, 0, -0.22);
       const innerMesh = new THREE.Mesh(innerGeo, bodyMaterial);
       wingRoot.add(innerMesh);
 
       // Outer Wing (Wrist joint & primary flight feathers)
       const outerWing = new THREE.Group();
-      outerWing.position.set(wingSide * 1.6, 0, -0.2);
+      outerWing.position.set(wingSide * 2.1, 0, -0.22);
 
-      const outerGeo = new THREE.BoxGeometry(1.8, 0.06, 0.8);
-      outerGeo.translate(wingSide * 0.9, 0, -0.15);
+      const outerGeo = new THREE.BoxGeometry(2.3, 0.06, 0.95);
+      outerGeo.translate(wingSide * 1.15, 0, -0.18);
       const outerMesh = new THREE.Mesh(outerGeo, bodyMaterial);
       outerWing.add(outerMesh);
 
-      // Layered Individual Primary Feathers
+      // Layered Individual Long Primary Flight Feathers
       const primaryFeathers = [];
-      for (let i = 0; i < 7; i++) {
-        const pGeo = new THREE.BoxGeometry(0.25, 0.02, 1.4 + (i * 0.12));
-        pGeo.translate(wingSide * (0.3 + i * 0.25), 0, -0.65 - (i * 0.08));
+      for (let i = 0; i < 9; i++) {
+        const pGeo = new THREE.BoxGeometry(0.26, 0.02, 1.6 + (i * 0.14));
+        pGeo.translate(wingSide * (0.35 + i * 0.26), 0, -0.75 - (i * 0.09));
         const pMesh = new THREE.Mesh(pGeo, bodyMaterial);
-        pMesh.rotation.y = wingSide * (0.12 + i * 0.04);
+        pMesh.rotation.y = wingSide * (0.12 + i * 0.038);
         outerWing.add(pMesh);
         primaryFeathers.push(pMesh);
       }
@@ -355,69 +605,69 @@
     torso.add(leftWing);
     torso.add(rightWing);
 
-    // Initial scale and orientation
-    eagleRoot.scale.set(1.4, 1.4, 1.4);
+    // Overall eagle scale
+    eagleRoot.scale.set(1.45, 1.45, 1.45);
     scene.add(eagleRoot);
   }
 
   /**
-   * Build Dark Sky, Volumetric Clouds & Starfield
+   * Sky Environment, Volumetric Clouds & Atmospheric Particles
    */
   function buildSkyEnvironment() {
-    // 1. Volumetric Drifting Clouds
-    const cloudGeo = new THREE.PlaneGeometry(35, 18);
+    // 1. Drifting Volumetric Cloud Planes
+    const cloudGeo = new THREE.PlaneGeometry(42, 22);
     const cloudCanvas = document.createElement('canvas');
-    cloudCanvas.width = 256;
-    cloudCanvas.height = 256;
+    cloudCanvas.width = 512;
+    cloudCanvas.height = 512;
     const ctx = cloudCanvas.getContext('2d');
-    const grad = ctx.createRadialGradient(128, 128, 20, 128, 128, 120);
-    grad.addColorStop(0, 'rgba(15, 30, 55, 0.85)');
-    grad.addColorStop(0.5, 'rgba(10, 22, 42, 0.45)');
-    grad.addColorStop(1, 'rgba(5, 11, 20, 0)');
+    const grad = ctx.createRadialGradient(256, 256, 30, 256, 256, 240);
+    grad.addColorStop(0, 'rgba(12, 28, 52, 0.88)');
+    grad.addColorStop(0.45, 'rgba(8, 18, 36, 0.55)');
+    grad.addColorStop(1, 'rgba(3, 7, 14, 0)');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillRect(0, 0, 512, 512);
 
     const cloudTex = new THREE.CanvasTexture(cloudCanvas);
     const cloudMat = new THREE.MeshBasicMaterial({
       map: cloudTex,
       transparent: true,
-      opacity: 0.6,
+      opacity: 0.65,
       depthWrite: false
     });
 
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 10; i++) {
       const cloud = new THREE.Mesh(cloudGeo, cloudMat);
       cloud.position.set(
-        (Math.random() - 0.5) * 60,
-        -5 + Math.random() * 20,
-        -15 - Math.random() * 30
+        (Math.random() - 0.5) * 75,
+        -6 + Math.random() * 24,
+        -18 - Math.random() * 35
       );
       cloud.scale.set(1 + Math.random() * 0.8, 1 + Math.random() * 0.8, 1);
       scene.add(cloud);
       clouds.push(cloud);
     }
 
-    // 2. Cosmic Depth Dust / Stars
-    const starCount = 350;
-    const starGeo = new THREE.BufferGeometry();
-    const starPos = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount * 3; i += 3) {
-      starPos[i] = (Math.random() - 0.5) * 120;
-      starPos[i + 1] = (Math.random() - 0.5) * 80;
-      starPos[i + 2] = -40 - Math.random() * 60;
+    // 2. Atmospheric Wind Stream Motes
+    const particleCount = 450;
+    const partGeo = new THREE.BufferGeometry();
+    const partPos = new Float32Array(particleCount * 3);
+    for (let i = 0; i < particleCount * 3; i += 3) {
+      partPos[i] = (Math.random() - 0.5) * 110;
+      partPos[i + 1] = (Math.random() - 0.5) * 70;
+      partPos[i + 2] = -50 - Math.random() * 50;
     }
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    const starMat = new THREE.PointsMaterial({
+    partGeo.setAttribute('position', new THREE.BufferAttribute(partPos, 3));
+    const partMat = new THREE.PointsMaterial({
       color: 0x93C5FD,
-      size: 0.35,
+      size: 0.38,
       transparent: true,
-      opacity: 0.8
+      opacity: 0.75
     });
-    const starField = new THREE.Points(starGeo, starMat);
-    scene.add(starField);
+    windParticles = new THREE.Points(partGeo, partMat);
+    scene.add(windParticles);
 
-    // 3. Cyber Hyperspace Vortex Particle Tunnel (For eye pupil transition)
-    const tunnelCount = 1200;
+    // 3. Digital Cyber Hyperspace Particles
+    const tunnelCount = 1400;
     const tunnelGeo = new THREE.BufferGeometry();
     const tunnelPos = new Float32Array(tunnelCount * 3);
     const tunnelColors = new Float32Array(tunnelCount * 3);
@@ -425,12 +675,12 @@
     for (let i = 0; i < tunnelCount; i++) {
       const idx = i * 3;
       const angle = Math.random() * Math.PI * 2;
-      const radius = 0.5 + Math.random() * 8.0;
+      const radius = 0.4 + Math.random() * 8.5;
       tunnelPos[idx] = Math.cos(angle) * radius;
       tunnelPos[idx + 1] = Math.sin(angle) * radius;
-      tunnelPos[idx + 2] = -Math.random() * 80;
+      tunnelPos[idx + 2] = -Math.random() * 90;
 
-      // Electric cyan to neon blue
+      // Electric Cyan to Deep Marine
       tunnelColors[idx] = 0.0;
       tunnelColors[idx + 1] = 0.85 + Math.random() * 0.15;
       tunnelColors[idx + 2] = 1.0;
@@ -440,7 +690,7 @@
     tunnelGeo.setAttribute('color', new THREE.BufferAttribute(tunnelColors, 3));
 
     const tunnelMat = new THREE.PointsMaterial({
-      size: 0.45,
+      size: 0.48,
       vertexColors: true,
       transparent: true,
       opacity: 0
@@ -452,14 +702,14 @@
   }
 
   /**
-   * Initialize Three.js Scene, Camera, Lights
+   * Three.js Scene, Camera, Lighting
    */
   function initThree() {
     const canvas = document.getElementById('intro-webgl-canvas');
     if (!canvas) return;
 
     scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x050B14, 0.018);
+    scene.fog = new THREE.FogExp2(0x030712, 0.016);
 
     camera = new THREE.PerspectiveCamera(
       45,
@@ -467,33 +717,34 @@
       0.1,
       1000
     );
-    camera.position.set(0, 0, 14);
+    camera.position.set(0, 0, 15);
 
     renderer = new THREE.WebGLRenderer({
       canvas: canvas,
       antialias: true,
-      alpha: true
+      alpha: true,
+      powerPreference: 'high-performance'
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.35;
 
-    // Atmospheric Lighting
-    const ambientLight = new THREE.AmbientLight(0x0A192F, 1.4);
+    // Cinematic Lighting
+    const ambientLight = new THREE.AmbientLight(0x08172E, 1.5);
     scene.add(ambientLight);
 
-    const moonLight = new THREE.DirectionalLight(0xE0F2FE, 2.4);
-    moonLight.position.set(18, 22, 16);
-    scene.add(moonLight);
+    const keyMoonLight = new THREE.DirectionalLight(0xE0F2FE, 2.6);
+    keyMoonLight.position.set(20, 24, 18);
+    scene.add(keyMoonLight);
 
-    const cyberRimLight = new THREE.DirectionalLight(0x00D9FF, 2.8);
-    cyberRimLight.position.set(-16, -8, -12);
+    const cyberRimLight = new THREE.DirectionalLight(0x00D9FF, 2.9);
+    cyberRimLight.position.set(-18, -10, -14);
     scene.add(cyberRimLight);
 
-    const warmBounceLight = new THREE.DirectionalLight(0x3B2012, 0.7);
-    warmBounceLight.position.set(0, -15, 0);
-    scene.add(warmBounceLight);
+    const underWarmBounce = new THREE.DirectionalLight(0x3B2012, 0.75);
+    underWarmBounce.position.set(0, -16, 0);
+    scene.add(underWarmBounce);
 
     buildSkyEnvironment();
     buildEagleModel();
@@ -509,84 +760,91 @@
   }
 
   /**
-   * Natural Wingbeat Kinematics & Flight Kinematics
+   * Kinematics State & Physics
    */
   const FlightState = {
-    flapSpeed: 4.8,       // Wing flaps per second
-    flapAmplitude: 0.55,  // Wing flap angle
+    flapSpeed: 4.6,       // Natural wingbeats per second
+    flapAmplitude: 0.58,  // Wing angular amplitude
     isHovering: false,
     beakOpen: 0.0,
     bankingAngle: 0.0,
-    headLookCamera: 0.0
+    headLookCamera: 0.0,
+    headTiltRightEye: 0.0
   };
 
   function updateEagleKinematics(time) {
     if (!leftWing || !rightWing) return;
 
-    // 1. Natural Sinusoidal Wingbeat
-    let wingAngle = 0;
+    // 1. Natural Sinusoidal Wingbeat & Feather Aerodynamics
     if (!FlightState.isHovering) {
-      wingAngle = Math.sin(time * FlightState.flapSpeed) * FlightState.flapAmplitude;
+      const wingAngle = Math.sin(time * FlightState.flapSpeed) * FlightState.flapAmplitude;
 
-      // Wing flex & dihedral
-      leftWing.rotation.z = wingAngle * 0.85;
-      rightWing.rotation.z = -wingAngle * 0.85;
+      leftWing.rotation.z = wingAngle * 0.88;
+      rightWing.rotation.z = -wingAngle * 0.88;
 
-      leftWing.userData.outerWing.rotation.z = Math.sin(time * FlightState.flapSpeed - 0.4) * 0.45;
-      rightWing.userData.outerWing.rotation.z = -Math.sin(time * FlightState.flapSpeed - 0.4) * 0.45;
+      // Secondary joint lag (wrist flexion)
+      leftWing.userData.outerWing.rotation.z = Math.sin(time * FlightState.flapSpeed - 0.42) * 0.48;
+      rightWing.userData.outerWing.rotation.z = -Math.sin(time * FlightState.flapSpeed - 0.42) * 0.48;
 
-      // Primary feather fanning
+      // Individual primary flight feather flex
       leftPrimaries.forEach((p, idx) => {
-        p.rotation.x = Math.sin(time * FlightState.flapSpeed + idx * 0.1) * 0.2;
+        p.rotation.x = Math.sin(time * FlightState.flapSpeed + idx * 0.09) * 0.22;
       });
       rightPrimaries.forEach((p, idx) => {
-        p.rotation.x = Math.sin(time * FlightState.flapSpeed + idx * 0.1) * 0.2;
+        p.rotation.x = Math.sin(time * FlightState.flapSpeed + idx * 0.09) * 0.22;
       });
 
-      // Torso lift & pitch with wingbeat
-      torso.position.y = Math.sin(time * FlightState.flapSpeed) * 0.18;
-      torso.rotation.x = Math.cos(time * FlightState.flapSpeed) * 0.05;
-
-      // Tail pitch compensation
-      tailGroup.rotation.x = -Math.sin(time * FlightState.flapSpeed) * 0.12;
+      // Torso bob & tail aerodynamic pitch
+      torso.position.y = Math.sin(time * FlightState.flapSpeed) * 0.19;
+      torso.rotation.x = Math.cos(time * FlightState.flapSpeed) * 0.055;
+      tailGroup.rotation.x = -Math.sin(time * FlightState.flapSpeed) * 0.14;
     } else {
-      // Hover Glide Mode — Wings spread wide in majestic dihedral
-      const gentleHover = Math.sin(time * 2.2) * 0.12;
-      leftWing.rotation.z = 0.22 + gentleHover;
-      rightWing.rotation.z = -0.22 - gentleHover;
-      leftWing.userData.outerWing.rotation.z = 0.08 + gentleHover * 0.5;
-      rightWing.userData.outerWing.rotation.z = -0.08 - gentleHover * 0.5;
+      // Hover Glide Mode — Wings extended in wide majestic dihedral
+      const gentleHover = Math.sin(time * 2.0) * 0.11;
+      leftWing.rotation.z = 0.24 + gentleHover;
+      rightWing.rotation.z = -0.24 - gentleHover;
+      leftWing.userData.outerWing.rotation.z = 0.09 + gentleHover * 0.45;
+      rightWing.userData.outerWing.rotation.z = -0.09 - gentleHover * 0.45;
 
-      torso.position.y = Math.sin(time * 1.5) * 0.08;
-      tailGroup.rotation.x = 0.15 + Math.sin(time * 1.5) * 0.05;
+      // Subtle feather flutter in wind
+      leftPrimaries.forEach((p, idx) => {
+        p.rotation.x = Math.sin(time * 6.5 + idx * 0.2) * 0.04;
+      });
+      rightPrimaries.forEach((p, idx) => {
+        p.rotation.x = Math.sin(time * 6.5 + idx * 0.2) * 0.04;
+      });
+
+      torso.position.y = Math.sin(time * 1.6) * 0.09;
+      tailGroup.rotation.x = 0.16 + Math.sin(time * 1.6) * 0.06;
     }
 
-    // 2. Beak Synchronized Articulation
+    // 2. Beak Articulation
     if (lowerBeak) {
       lowerBeak.rotation.x = FlightState.beakOpen;
     }
 
     // 3. Head & Eye Tracking
     if (headNeckGroup) {
-      headNeckGroup.rotation.y = FlightState.headLookCamera * 0.42;
-      headNeckGroup.rotation.x = FlightState.headLookCamera * 0.15;
+      headNeckGroup.rotation.y = (FlightState.headLookCamera * 0.44) + (FlightState.headTiltRightEye * -0.28);
+      headNeckGroup.rotation.x = FlightState.headLookCamera * 0.14;
+      headNeckGroup.rotation.z = FlightState.headTiltRightEye * 0.12;
     }
 
-    // 4. Clouds Drift
+    // 4. Moving Volumetric Clouds
     clouds.forEach((cloud, i) => {
-      cloud.position.x += (0.015 + (i % 3) * 0.008);
-      if (cloud.position.x > 35) cloud.position.x = -35;
+      cloud.position.x += (0.018 + (i % 3) * 0.009);
+      if (cloud.position.x > 45) cloud.position.x = -45;
     });
 
-    // 5. Hyperspace Vortex Particle Flow
+    // 5. Hyperspace Cyber Vortex Flow
     if (hyperspaceParticles && hyperspaceParticles.material.opacity > 0) {
       const positions = hyperspaceParticles.geometry.attributes.position.array;
       for (let i = 2; i < positions.length; i += 3) {
-        positions[i] += 1.8;
-        if (positions[i] > 10) positions[i] = -70;
+        positions[i] += 2.0;
+        if (positions[i] > 12) positions[i] = -80;
       }
       hyperspaceParticles.geometry.attributes.position.needsUpdate = true;
-      hyperspaceParticles.rotation.z += 0.015;
+      hyperspaceParticles.rotation.z += 0.016;
     }
   }
 
@@ -601,168 +859,259 @@
 
   /**
    * Main GSAP Cinematic Animation Timeline
+   * Precision Choreography matching the 5 Master Prompt Scenes
    */
   function startCinematicTimeline() {
     introTimeline = gsap.timeline();
 
-    // Initial Eagle Positioning: TOP-RIGHT CORNER, small & far away
-    eagleRoot.position.set(22, 13, -38);
-    eagleRoot.rotation.set(0.18, -0.65, 0.42); // Realistic banking into turn
-    eagleRoot.scale.set(0.3, 0.3, 0.3);
+    // Initial Eagle Positioning: TOP-RIGHT CORNER of the screen
+    eagleRoot.position.set(26, 15, -42);
+    eagleRoot.rotation.set(0.2, -0.7, 0.45); // Aerodynamic banking into turn
+    eagleRoot.scale.set(0.28, 0.28, 0.28);
 
-    // Initial audio ambience
-    SoundEngine.play('windAmbience', 0.6, true);
+    // Initial Audio Atmosphere
+    SoundEngine.playAtmosphericWind();
 
-    // Periodically play wing flap sound during approach
+    // Synchronized Wing Flap Audio Interval during Scene 1 flight approach
+    let flapCounter = 0;
     const flapInterval = setInterval(() => {
       if (!FlightState.isHovering && isAnimationRunning) {
-        SoundEngine.play('wingFlap', 0.45);
+        SoundEngine.playWingFlapBurst(Math.min(1.0, 0.5 + flapCounter * 0.08));
+        flapCounter++;
       } else {
         clearInterval(flapInterval);
       }
-    }, 450);
+    }, 440);
 
-    // -------------------------------------------------------------
-    // PHASE 1: Eagle Flies from TOP-RIGHT CORNER Diagonally to Center
-    // -------------------------------------------------------------
+    // =========================================================================
+    // SCENE 1 – EAGLE ENTERS FROM THE RIGHT CORNER (0–4 SECONDS)
+    // =========================================================================
+    // Eagle flies diagonally from top-right corner to exact center
     introTimeline.to(eagleRoot.position, {
       x: 0,
-      y: 0.4,
-      z: 0.5,
-      duration: 3.8,
+      y: 0.35,
+      z: 0.4,
+      duration: 3.9,
+      ease: 'power2.out'
+    }, 0);
+
+    // Smooth camera tracking shot following flight
+    introTimeline.to(camera.position, {
+      x: 0,
+      y: 0.2,
+      z: 14,
+      duration: 3.9,
       ease: 'power2.out'
     }, 0);
 
     introTimeline.to(eagleRoot.scale, {
-      x: 1.35,
-      y: 1.35,
-      z: 1.35,
-      duration: 3.8,
+      x: 1.4,
+      y: 1.4,
+      z: 1.4,
+      duration: 3.9,
       ease: 'power1.out'
     }, 0);
 
-    // Natural banking roll into turn
+    // Natural banking roll easing out at center
     introTimeline.to(eagleRoot.rotation, {
-      x: 0.05,
-      y: -0.15,
-      z: 0.05,
-      duration: 3.8,
+      x: 0.04,
+      y: -0.12,
+      z: 0.03,
+      duration: 3.9,
       ease: 'power2.out'
     }, 0);
 
-    // -------------------------------------------------------------
-    // PHASE 2: Authentic Eagle Screech Sound & Beak Synchronization
-    // -------------------------------------------------------------
+    // =========================================================================
+    // SCENE 2 – EAGLE LOOKS DIRECTLY AT THE VIEWER (4–6 SECONDS)
+    // =========================================================================
+    // Reaches center and transitions to wide hover glide at 3.9s
     introTimeline.call(() => {
-      // Play real eagle call recording
-      SoundEngine.play('eagleCall', 1.0);
-    }, null, 2.5);
+      FlightState.isHovering = true;
+    }, null, 3.9);
 
-    // Synchronize beak opening with eagle call vocal harmonics
-    introTimeline.to(FlightState, {
-      beakOpen: 0.38, // Opens ~22 degrees
-      duration: 0.28,
-      ease: 'power2.out'
-    }, 2.55);
-
-    introTimeline.to(FlightState, {
-      beakOpen: 0.18,
-      duration: 0.32,
-      yoyo: true,
-      repeat: 3,
-      ease: 'sine.inOut'
-    }, 2.85);
-
-    introTimeline.to(FlightState, {
-      beakOpen: 0.0,
-      duration: 0.45,
-      ease: 'power2.in'
-    }, 4.2);
-
-    // -------------------------------------------------------------
-    // PHASE 3: Center Flight, Leveling Out, and Looking at Camera
-    // -------------------------------------------------------------
+    // Eagle turns head directly towards camera, locking eyes
     introTimeline.call(() => {
-      FlightState.isHovering = true; // Spreads wings into majestic hover glide
-    }, null, 3.8);
+      SoundEngine.playFaceWhoosh();
+      SoundEngine.playEagleCall();
+    }, null, 4.1);
 
-    // Eagle turns head directly towards the camera, locking eyes
     introTimeline.to(FlightState, {
       headLookCamera: 1.0,
       duration: 1.2,
       ease: 'power2.out'
-    }, 4.2);
+    }, 4.1);
 
-    // Subtle eagle body hover
+    // Synchronized beak articulation with eagle call
+    introTimeline.to(FlightState, {
+      beakOpen: 0.42,
+      duration: 0.26,
+      ease: 'power2.out'
+    }, 4.15);
+
+    introTimeline.to(FlightState, {
+      beakOpen: 0.16,
+      duration: 0.32,
+      yoyo: true,
+      repeat: 3,
+      ease: 'sine.inOut'
+    }, 4.45);
+
+    introTimeline.to(FlightState, {
+      beakOpen: 0.0,
+      duration: 0.4,
+      ease: 'power2.in'
+    }, 5.6);
+
+    // Body straightens facing directly to camera
     introTimeline.to(eagleRoot.rotation, {
+      x: 0.0,
       y: 0.0,
       z: 0.0,
-      duration: 1.5,
+      duration: 1.6,
       ease: 'sine.inOut'
-    }, 4.2);
+    }, 4.0);
 
-    // -------------------------------------------------------------
-    // PHASE 4: Extreme Eagle Eye Zoom Transition into Pupil Vortex
-    // -------------------------------------------------------------
-    // Camera zooms straight into the eagle's right eye
+    // Camera slowly pushes towards eagle's face
     introTimeline.to(camera.position, {
-      x: 0.28,
-      y: 0.88,
-      z: 1.8,
-      duration: 2.2,
-      ease: 'power3.in'
+      x: 0,
+      y: 0.72,
+      z: 6.8,
+      duration: 2.0,
+      ease: 'sine.inOut'
+    }, 4.0);
+
+    // =========================================================================
+    // SCENE 3 – EXTREME EYE ZOOM (4–9 SECONDS & HOLD 7 SECONDS)
+    // =========================================================================
+    // Head slightly turns to reveal right golden eye clearly
+    introTimeline.to(FlightState, {
+      headTiltRightEye: 1.0,
+      duration: 0.8,
+      ease: 'power2.out'
     }, 5.8);
 
-    // Hyperspace cyber-vortex particles activate as camera passes through pupil
+    // Deep rising cinematic sub-bass sound
+    introTimeline.call(() => {
+      SoundEngine.playSubBassRiser(2.6);
+    }, null, 5.9);
+
+    // Smooth cinematic zoom straight into the right eye
+    introTimeline.to(camera.position, {
+      x: 0.33,
+      y: 1.02,
+      z: 1.65,
+      duration: 2.2,
+      ease: 'power3.in'
+    }, 6.0);
+
+    // Extreme Macro Eye Container Cross-fade
+    // Seamlessly transitions into the ultra-detailed golden iris macro
+    introTimeline.to('#intro-macro-eye', {
+      opacity: 1,
+      duration: 0.8,
+      ease: 'power2.inOut'
+    }, 7.6);
+
+    // Hyperspace cyber particles activate behind pupil
     introTimeline.to(hyperspaceParticles.material, {
       opacity: 0.95,
-      duration: 1.2,
+      duration: 1.4,
       ease: 'power2.in'
-    }, 7.0);
+    }, 7.2);
 
-    // Electric cyan flash & warp
+    // Start heartbeat bass pulse during the 7-second macro eye hold
+    introTimeline.call(() => {
+      SoundEngine.startHeartbeat();
+    }, null, 7.8);
+
+    // Macro Eye Breathing & Micro-Saccade Subtleties (Held for 7 seconds: 7.8s to 14.8s)
+    introTimeline.to('#intro-macro-eye', {
+      scale: 1.05,
+      duration: 3.5,
+      yoyo: true,
+      repeat: 1,
+      ease: 'sine.inOut'
+    }, 7.8);
+
+    // =========================================================================
+    // SCENE 4 – FALCON EYE TITLE REVEAL (14.8s – 17.5s)
+    // =========================================================================
+    // Inside the golden iris, cinematic light flare reflection ignites
+    introTimeline.call(() => {
+      SoundEngine.stopHeartbeat();
+      SoundEngine.playCinematicImpact();
+      SoundEngine.playLogoShimmer();
+    }, null, 14.8);
+
+    // Electric cyan flash & anamorphic light sweep
     introTimeline.to('#intro-warp-flash', {
-      opacity: 0.85,
-      duration: 0.45,
+      opacity: 0.9,
+      duration: 0.35,
       ease: 'power4.in'
-    }, 7.6);
+    }, 14.8);
 
     introTimeline.to('#intro-warp-flash', {
       opacity: 0.0,
-      duration: 0.6,
+      duration: 0.75,
       ease: 'power2.out'
-    }, 8.05);
+    }, 15.15);
 
-    // -------------------------------------------------------------
-    // PHASE 5: Title Reveal with Sub-Bass Impact & Metallic Typography
-    // -------------------------------------------------------------
-    introTimeline.call(() => {
-      SoundEngine.play('cinematicImpact', 1.0);
-      document.getElementById('intro-title-overlay').classList.add('title-active');
-    }, null, 8.1);
+    // Golden iris transforms into deep navy digital environment
+    introTimeline.to('#intro-macro-eye', {
+      opacity: 0.15,
+      duration: 0.9,
+      ease: 'power2.out'
+    }, 14.9);
 
-    // Animate title light sweep beam
-    introTimeline.to('.title-light-sweep', {
+    // Activate digital radar rings
+    introTimeline.to('.digital-radar-system', {
       opacity: 1,
-      duration: 0.4,
-      ease: 'power2.in'
-    }, 8.3);
-
-    introTimeline.to('.title-light-sweep', {
-      opacity: 0,
       duration: 0.8,
       ease: 'power2.out'
-    }, 8.7);
+    }, 15.0);
 
-    // -------------------------------------------------------------
-    // PHASE 6: Smooth Reveal of Existing Falcon Eye Homepage
-    // -------------------------------------------------------------
+    // Anamorphic Blue Light Streaks sweep
+    introTimeline.to('.light-streak', {
+      opacity: 0.85,
+      duration: 0.4,
+      ease: 'power2.in'
+    }, 15.1);
+
+    introTimeline.to('.light-streak', {
+      opacity: 0.0,
+      duration: 0.8,
+      ease: 'power2.out'
+    }, 15.5);
+
+    // Reveal FALCON EYE Title Overlay
+    introTimeline.call(() => {
+      const titleOverlay = document.getElementById('intro-title-overlay');
+      if (titleOverlay) titleOverlay.classList.add('title-active');
+    }, null, 15.2);
+
+    // Light sweep across metallic title typography
+    introTimeline.to('.title-light-sweep', {
+      opacity: 1,
+      duration: 0.45,
+      ease: 'power2.in'
+    }, 15.3);
+
+    introTimeline.to('.title-light-sweep', {
+      opacity: 0,
+      duration: 0.9,
+      ease: 'power2.out'
+    }, 15.75);
+
+    // =========================================================================
+    // SCENE 5 – OPEN THE EXISTING WEBSITE (17.5s – 19.2s)
+    // =========================================================================
+    // Hold FALCON EYE title for 1.8 seconds, then smooth fade into existing homepage
     introTimeline.to('#falcon-cinematic-intro', {
       opacity: 0,
-      duration: 1.4,
+      duration: 1.5,
       ease: 'power3.inOut',
       onComplete: finishIntro
-    }, 11.2);
+    }, 17.5);
   }
 
   /**
@@ -774,8 +1123,8 @@
       cancelAnimationFrame(animationFrameId);
     }
 
-    // Fade out wind ambience
-    SoundEngine.fadeOut('windAmbience', 1.2);
+    // Smoothly fade out ambient sound
+    SoundEngine.fadeAll(1.4);
 
     const introEl = document.getElementById('falcon-cinematic-intro');
     if (introEl) {
@@ -784,31 +1133,35 @@
         if (introEl.parentNode) {
           introEl.parentNode.removeChild(introEl);
         }
-      }, 1400);
+      }, 1500);
     }
 
-    // Trigger Leaflet map resize once visible
+    // Refresh Leaflet GIS and Command maps so they render sharply
     setTimeout(() => {
-      if (window.commandMap) window.commandMap.invalidateSize();
-      if (window.gisMap) window.gisMap.invalidateSize();
-    }, 500);
+      if (window.commandMap && typeof window.commandMap.invalidateSize === 'function') {
+        window.commandMap.invalidateSize();
+      }
+      if (window.gisMap && typeof window.gisMap.invalidateSize === 'function') {
+        window.gisMap.invalidateSize();
+      }
+    }, 400);
 
-    console.log('[FalconEye] Ultra-realistic cinematic 3D eagle flight intro complete.');
+    console.log('[FalconEye] Ultra-realistic cinematic 3D eagle opening sequence completed.');
   }
 
   /**
-   * Launch Experience — Triggered on "ENTER FALCON EYE" Gateway
+   * Launch Experience — Triggered on Button, Click Anywhere, Enter, or Space
    */
   window.launchFalconEyeExperience = function () {
+    if (isAnimationRunning) return;
+
     const gateway = document.getElementById('intro-gateway');
     if (gateway) {
       gateway.classList.add('gateway-dismissed');
     }
 
-    // Unlock Web Audio context if suspended
-    if (audioContext && audioContext.state === 'suspended') {
-      audioContext.resume().catch(e => console.warn(e));
-    }
+    // Unlock browser Web Audio context
+    SoundEngine.resumeContext();
 
     isAnimationRunning = true;
     renderLoop();
@@ -822,19 +1175,34 @@
     SoundEngine.init();
     initThree();
 
-    // Check if browser allows autoplay without user gesture
+    // Setup Macro Eye Background Image
+    const macroEye = document.getElementById('intro-macro-eye');
+    if (macroEye) {
+      macroEye.style.backgroundImage = `url("${CONFIG.images.closeup}")`;
+    }
+
+    // Launch button handler
     const enterBtn = document.getElementById('enter-falcon-btn');
     if (enterBtn) {
-      enterBtn.addEventListener('click', function () {
+      enterBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
         window.launchFalconEyeExperience();
       });
     }
 
-    // Also support keyboard Enter or Space
+    // Clicking anywhere on gateway also launches
+    const gateway = document.getElementById('intro-gateway');
+    if (gateway) {
+      gateway.addEventListener('click', function () {
+        window.launchFalconEyeExperience();
+      });
+    }
+
+    // Keyboard Launch: Enter or Space
     window.addEventListener('keydown', function (e) {
       if ((e.key === 'Enter' || e.key === ' ') && !isAnimationRunning) {
-        const gateway = document.getElementById('intro-gateway');
-        if (gateway && !gateway.classList.contains('gateway-dismissed')) {
+        const gw = document.getElementById('intro-gateway');
+        if (gw && !gw.classList.contains('gateway-dismissed')) {
           e.preventDefault();
           window.launchFalconEyeExperience();
         }
@@ -843,3 +1211,4 @@
   });
 
 })();
+

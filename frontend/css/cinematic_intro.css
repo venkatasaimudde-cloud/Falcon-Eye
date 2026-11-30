@@ -1,6 +1,7 @@
 /* ====================================================================
-   FALCON EYE — CINEMATIC 3D EAGLE FLIGHT INTRO
-   Theme: Deep Navy (#050B14, #080F1E), Electric Cyan (#00D9FF), Chrome Metallic
+   FALCON EYE — ULTRA-REALISTIC CINEMATIC 3D EAGLE OPENING ANIMATION
+   Theme: Wildlife Cinema Navy (#030712, #071326), Electric Cyan (#00D9FF),
+   Metallic Silver Chrome, and Digital Tactical Radar Systems.
    ==================================================================== */
 
 #falcon-cinematic-intro {
@@ -10,12 +11,12 @@
   width: 100vw;
   height: 100vh;
   z-index: 999999;
-  background: radial-gradient(circle at 65% 35%, #0B192E 0%, #060E1A 50%, #03070D 100%);
+  background: radial-gradient(circle at 50% 50%, #08162A 0%, #040A14 60%, #02050A 100%);
   overflow: hidden;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   user-select: none;
   opacity: 1;
-  transition: opacity 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: opacity 1.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 #falcon-cinematic-intro.intro-hidden {
@@ -34,9 +35,22 @@
   z-index: 1;
 }
 
+/* Cinematic 16:9 Letterbox Bars */
+.cinema-bars {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 4vh;
+  background: #000000;
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0.85;
+}
+.cinema-bar-top { top: 0; }
+.cinema-bar-bottom { bottom: 0; }
+
 /* ====================================================================
-   INITIAL ENTER GATEWAY OVERLAY
-   Complies with Browser Web Audio Autoplay Policy
+   GATEWAY OVERLAY (Autoplay & Audio Permission)
    ==================================================================== */
 #intro-gateway {
   position: absolute;
@@ -44,96 +58,97 @@
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 10;
+  z-index: 30;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: rgba(3, 7, 13, 0.75);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  background: rgba(2, 5, 10, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #intro-gateway.gateway-dismissed {
   opacity: 0;
-  transform: scale(1.08);
+  transform: scale(1.06);
   pointer-events: none;
 }
 
 .gateway-brand-badge {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   margin-bottom: 24px;
 }
 
 .gateway-ai-eye {
-  width: 58px;
-  height: 58px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  background: radial-gradient(circle, #00D9FF 0%, #0066FF 60%, #0A192F 100%);
+  background: radial-gradient(circle, #00D9FF 0%, #0077FF 55%, #051326 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 35px rgba(0, 217, 255, 0.6), inset 0 0 15px rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 45px rgba(0, 217, 255, 0.65), inset 0 0 16px rgba(255, 255, 255, 0.9);
   position: relative;
-  animation: gatewayPulse 2.8s infinite ease-in-out;
+  animation: gatewayPulse 3s infinite ease-in-out;
 }
 
 .gateway-ai-eye i {
-  color: #03070D;
-  font-size: 24px;
+  color: #020610;
+  font-size: 26px;
 }
 
 @keyframes gatewayPulse {
   0%, 100% {
     transform: scale(1);
-    box-shadow: 0 0 30px rgba(0, 217, 255, 0.5), inset 0 0 15px rgba(255, 255, 255, 0.7);
+    box-shadow: 0 0 35px rgba(0, 217, 255, 0.5), inset 0 0 15px rgba(255, 255, 255, 0.7);
   }
   50% {
-    transform: scale(1.08);
-    box-shadow: 0 0 50px rgba(0, 217, 255, 0.85), inset 0 0 22px rgba(255, 255, 255, 1);
+    transform: scale(1.07);
+    box-shadow: 0 0 60px rgba(0, 217, 255, 0.9), inset 0 0 25px rgba(255, 255, 255, 1);
   }
 }
 
 .gateway-title {
-  font-size: 26px;
-  font-weight: 800;
-  letter-spacing: 5px;
+  font-size: 32px;
+  font-weight: 900;
+  letter-spacing: 8px;
   color: #FFFFFF;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+  text-transform: uppercase;
 }
 
 .gateway-title span {
   color: #00D9FF;
-  text-shadow: 0 0 20px rgba(0, 217, 255, 0.8);
+  text-shadow: 0 0 25px rgba(0, 217, 255, 0.9);
 }
 
 .gateway-tagline {
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 3px;
+  font-weight: 700;
+  letter-spacing: 4px;
   color: #94A3B8;
-  margin-top: 4px;
+  margin-top: 6px;
   text-transform: uppercase;
 }
 
 .enter-falcon-btn {
   margin-top: 36px;
   position: relative;
-  padding: 16px 42px;
+  padding: 16px 46px;
   font-size: 14px;
   font-weight: 800;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: #030B17;
-  background: linear-gradient(135deg, #00FFFF 0%, #00D9FF 50%, #0088FF 100%);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #020610;
+  background: linear-gradient(135deg, #A5F3FC 0%, #00D9FF 45%, #0284C7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 40px;
   cursor: pointer;
-  box-shadow: 0 0 30px rgba(0, 217, 255, 0.6), 0 10px 25px rgba(0, 0, 0, 0.5);
-  transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 0 40px rgba(0, 217, 255, 0.65), 0 12px 30px rgba(0, 0, 0, 0.6);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -150,11 +165,11 @@
   background: linear-gradient(
     60deg,
     transparent 30%,
-    rgba(255, 255, 255, 0.6) 50%,
+    rgba(255, 255, 255, 0.7) 50%,
     transparent 70%
   );
   transform: rotate(25deg);
-  animation: btnShine 3s infinite linear;
+  animation: btnShine 2.8s infinite linear;
 }
 
 @keyframes btnShine {
@@ -163,20 +178,124 @@
 }
 
 .enter-falcon-btn:hover {
-  transform: translateY(-2px) scale(1.04);
-  box-shadow: 0 0 50px rgba(0, 217, 255, 0.9), 0 15px 30px rgba(0, 0, 0, 0.6);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 0 65px rgba(0, 217, 255, 0.95), 0 16px 36px rgba(0, 0, 0, 0.7);
   color: #000000;
 }
 
 .gateway-hint {
-  margin-top: 20px;
+  margin-top: 22px;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.5);
-  letter-spacing: 1px;
+  color: rgba(226, 232, 240, 0.6);
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
 /* ====================================================================
-   CINEMATIC TITLE REVEAL OVERLAY
+   EXTREME EYE ZOOM & MACRO CONTAINER (Scene 3)
+   ==================================================================== */
+#intro-macro-eye {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  opacity: 0;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center center;
+  transition: opacity 1.2s ease-in-out;
+}
+
+.iris-reflection-vignette {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(2, 6, 15, 0.75) 85%, #02050A 100%);
+  pointer-events: none;
+}
+
+/* ====================================================================
+   DIGITAL RADAR RINGS & LIGHT STREAKS (Scene 4)
+   ==================================================================== */
+.digital-radar-system {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 620px;
+  height: 620px;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 1s ease-out;
+}
+
+.radar-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 217, 255, 0.35);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 20px rgba(0, 217, 255, 0.15), inset 0 0 20px rgba(0, 217, 255, 0.1);
+}
+
+.radar-ring-1 { width: 260px; height: 260px; border-style: solid; border-color: rgba(0, 217, 255, 0.5); animation: radarRotate 24s linear infinite; }
+.radar-ring-2 { width: 420px; height: 420px; border-width: 1.5px; animation: radarRotateRev 32s linear infinite; }
+.radar-ring-3 { width: 580px; height: 580px; border-color: rgba(56, 189, 248, 0.25); animation: radarRotate 40s linear infinite; }
+
+.radar-crosshair-h {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(0, 217, 255, 0.6) 20%, rgba(0, 217, 255, 0.6) 80%, transparent 100%);
+  transform: translateY(-50%);
+}
+
+.radar-crosshair-v {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 217, 255, 0.6) 20%, rgba(0, 217, 255, 0.6) 80%, transparent 100%);
+  transform: translateX(-50%);
+}
+
+@keyframes radarRotate {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes radarRotateRev {
+  0% { transform: translate(-50%, -50%) rotate(360deg); }
+  100% { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+/* Anamorphic Blue Light Streaks */
+.light-streak {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 120vw;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 0%, #00D9FF 50%, transparent 100%);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 35px #00D9FF, 0 0 80px rgba(0, 217, 255, 0.8);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  mix-blend-mode: screen;
+}
+
+/* ====================================================================
+   CINEMATIC TITLE REVEAL OVERLAY (Scene 4)
    ==================================================================== */
 #intro-title-overlay {
   position: absolute;
@@ -184,15 +303,15 @@
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 5;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   pointer-events: none;
   opacity: 0;
-  transform: scale(0.92);
-  transition: opacity 0.8s ease-out, transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+  transform: scale(0.94);
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 #intro-title-overlay.title-active {
@@ -202,18 +321,22 @@
 
 .cinematic-hud-brackets {
   position: relative;
-  padding: 40px 60px;
+  padding: 50px 80px;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
 .cinematic-hud-brackets::before,
 .cinematic-hud-brackets::after {
   content: '';
   position: absolute;
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   border-color: #00D9FF;
   border-style: solid;
+  opacity: 0.85;
 }
 
 .cinematic-hud-brackets::before {
@@ -228,25 +351,67 @@
   border-width: 0 2px 2px 0;
 }
 
+/* Brand Emblem */
+.title-brand-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #00D9FF 0%, #0284C7 60%, rgba(2, 6, 23, 0.8) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  box-shadow: 0 0 40px rgba(0, 217, 255, 0.85), inset 0 0 14px #FFFFFF;
+}
+
+.title-brand-icon i {
+  color: #020610;
+  font-size: 24px;
+}
+
+/* Title: FALCON EYE */
 .title-main-glow {
-  font-size: clamp(42px, 8vw, 84px);
+  font-size: clamp(48px, 9vw, 92px);
   font-weight: 900;
-  letter-spacing: 16px;
+  letter-spacing: 18px;
   text-transform: uppercase;
   margin: 0;
   line-height: 1;
-  background: linear-gradient(180deg, #FFFFFF 0%, #E2E8F0 40%, #718096 70%, #CBD5E1 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5F9 30%, #94A3B8 70%, #CBD5E1 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  position: relative;
-  filter: drop-shadow(0 0 35px rgba(0, 217, 255, 0.7));
+  filter: drop-shadow(0 0 40px rgba(0, 217, 255, 0.85));
 }
 
 .title-main-glow span {
-  background: linear-gradient(180deg, #67E8F9 0%, #00D9FF 50%, #0284C7 100%);
+  background: linear-gradient(180deg, #A5F3FC 0%, #00D9FF 45%, #0284C7 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 0 45px rgba(0, 217, 255, 0.9));
+  filter: drop-shadow(0 0 55px rgba(0, 217, 255, 1));
+}
+
+/* Tagline 1: SMART PUBLIC SAFETY & AI UAV */
+.title-subtitle {
+  margin-top: 22px;
+  font-size: clamp(12px, 2.2vw, 17px);
+  font-weight: 800;
+  letter-spacing: 7px;
+  text-transform: uppercase;
+  color: #38BDF8;
+  text-shadow: 0 0 22px rgba(56, 189, 248, 0.85);
+  opacity: 0.98;
+}
+
+/* Tagline 2: See Sooner. Coordinate Smarter. */
+.title-tagline {
+  margin-top: 14px;
+  font-size: clamp(14px, 2vw, 20px);
+  font-weight: 500;
+  font-style: italic;
+  letter-spacing: 4px;
+  color: #E2E8F0;
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.6);
+  opacity: 0.9;
 }
 
 /* Light Sweep Beam */
@@ -259,43 +424,12 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.8) 50%,
+    rgba(255, 255, 255, 0.9) 50%,
     transparent 100%
   );
   mix-blend-mode: overlay;
   pointer-events: none;
   opacity: 0;
-}
-
-.title-subtitle {
-  margin-top: 18px;
-  font-size: clamp(10px, 1.8vw, 15px);
-  font-weight: 700;
-  letter-spacing: 5px;
-  text-transform: uppercase;
-  color: #38BDF8;
-  text-shadow: 0 0 15px rgba(56, 189, 248, 0.6);
-  opacity: 0.95;
-}
-
-.title-badge-row {
-  margin-top: 24px;
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  align-items: center;
-}
-
-.title-badge {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  padding: 6px 14px;
-  border-radius: 4px;
-  background: rgba(0, 217, 255, 0.08);
-  border: 1px solid rgba(0, 217, 255, 0.35);
-  color: #E0F2FE;
-  box-shadow: 0 0 15px rgba(0, 217, 255, 0.2);
 }
 
 /* ====================================================================
@@ -307,8 +441,8 @@
   left: 0;
   width: 100%;
   height: 100%;
-  z-index: 8;
-  background: #00D9FF;
+  z-index: 15;
+  background: radial-gradient(circle at 50% 50%, #00D9FF 0%, #0284C7 40%, transparent 80%);
   opacity: 0;
   pointer-events: none;
   mix-blend-mode: screen;
