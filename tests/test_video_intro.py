@@ -45,6 +45,8 @@ def test_video_intro_markup_and_existing_site_preserved():
         assert expected_css in html
         assert 'id="falcon-video-intro"' in html
         assert 'id="falcon-intro-video"' in html
+        assert 'id="falcon-audio-unlock"' in html
+        assert '<video id="falcon-intro-video" autoplay muted' not in html
         assert expected_src in html
         assert expected_js in html
 

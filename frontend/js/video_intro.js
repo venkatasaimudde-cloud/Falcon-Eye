@@ -1,6 +1,6 @@
 /**
  * FALCON EYE — WEBSITE ENTRANCE VIDEO ANIMATION
- * Plays Falcon_Eye_cleaned.mp4 on page load and smoothly fades out
+ * Plays Falcon_Eye_cleaned.mp4 with audio on page load and smoothly fades out
  * into the existing Falcon Eye website without altering any page behavior.
  */
 (function () {
@@ -9,22 +9,51 @@
   function initVideoEntrance() {
     const overlay = document.getElementById('falcon-video-intro');
     const video = document.getElementById('falcon-intro-video');
+    const audioPrompt = document.getElementById('falcon-audio-unlock');
 
     if (!overlay || !video) return;
 
     let finished = false;
     let fallbackTimer = null;
 
-    function finishIntro() {
-      if (finished) return;
-      finished = true;
-
+    function clearFallbackTimer() {
       if (fallbackTimer) {
         clearTimeout(fallbackTimer);
         fallbackTimer = null;
       }
+    }
+
+    function armFallbackTimer() {
+      clearFallbackTimer();
+      fallbackTimer = setTimeout(() => {
+        if (!finished && (video.paused || video.readyState < 2)) {
+          finishIntro();
+        }
+      }, 25000);
+    }
+
+    function hideAudioPrompt() {
+      overlay.classList.remove('awaiting-audio-unlock');
+      if (audioPrompt) {
+        audioPrompt.classList.remove('visible');
+      }
+    }
+
+    function showAudioPrompt() {
+      overlay.classList.add('awaiting-audio-unlock');
+      if (audioPrompt) {
+        audioPrompt.classList.add('visible');
+      }
+    }
+
+    function finishIntro() {
+      if (finished) return;
+      finished = true;
+      clearFallbackTimer();
+      hideAudioPrompt();
 
       document.removeEventListener('keydown', onKeyDown);
+      overlay.removeEventListener('click', unlockAudioAndPlay);
       overlay.classList.add('video-intro-hidden');
 
       setTimeout(() => {
@@ -37,13 +66,36 @@
       }, 950);
     }
 
+    function unlockAudioAndPlay() {
+      if (finished) return;
+      if (!video.muted && !video.paused) return;
+
+      hideAudioPrompt();
+      // Restart from beginning if past the first second so all entrance SFX play
+      if (video.currentTime > 1.0) {
+        try {
+          video.currentTime = 0;
+        } catch (e) {}
+      }
+      video.muted = false;
+      video.volume = 1.0;
+
+      const p = video.play();
+      if (p !== undefined) {
+        p.catch(() => {});
+      }
+      armFallbackTimer();
+    }
+
     function onKeyDown(e) {
       if (e.key === 'Escape') {
         finishIntro();
+      } else if ((e.key === ' ' || e.key === 'Enter') && video.muted) {
+        e.preventDefault();
+        unlockAudioAndPlay();
       }
     }
 
-    // If the video already finished before script initialization
     if (video.ended) {
       finishIntro();
       return;
@@ -51,7 +103,6 @@
 
     video.addEventListener('ended', finishIntro, { once: true });
 
-    // If all <source> elements fail to load, reveal the website cleanly
     const sources = video.querySelectorAll('source');
     const lastSource = sources.length > 0 ? sources[sources.length - 1] : null;
     if (lastSource) {
@@ -59,38 +110,37 @@
     }
     video.addEventListener('error', finishIntro, { once: true });
 
-    // Allow Escape key to dismiss without adding any overlay controls
     document.addEventListener('keydown', onKeyDown);
+    overlay.addEventListener('click', unlockAudioAndPlay);
 
-    // Unmute cleanly on user interaction if autoplay started muted
-    overlay.addEventListener('click', () => {
-      if (video.muted) {
-        video.muted = false;
-      }
-    });
+    // Attempt unmuted playback first so sound works automatically when permitted
+    function attemptPlayback() {
+      video.muted = false;
+      video.volume = 1.0;
 
-    // Ensure autoplay starts (muted first to comply with browser autoplay policies)
-    const startPlayback = () => {
-      if (video.paused && !video.ended) {
-        video.muted = true;
-        const playPromise = video.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            // If autoplay is completely blocked by browser settings, don't trap the user
-            finishIntro();
+      const unmutedAttempt = video.play();
+      if (unmutedAttempt !== undefined) {
+        unmutedAttempt
+          .then(() => {
+            hideAudioPrompt();
+          })
+          .catch(() => {
+            // Browser autoplay policy blocked unmuted autoplay:
+            // Play muted immediately and prompt user to click for full sound
+            video.muted = true;
+            showAudioPrompt();
+            const mutedAttempt = video.play();
+            if (mutedAttempt !== undefined) {
+              mutedAttempt.catch(() => {
+                finishIntro();
+              });
+            }
           });
-        }
       }
-    };
+    }
 
-    startPlayback();
-
-    // Safety guard in case the video stalls indefinitely without firing ended/error
-    fallbackTimer = setTimeout(() => {
-      if (!finished && (video.paused || video.readyState < 2)) {
-        finishIntro();
-      }
-    }, 20000);
+    attemptPlayback();
+    armFallbackTimer();
   }
 
   if (document.readyState === 'loading') {
