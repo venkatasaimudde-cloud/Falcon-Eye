@@ -10,8 +10,17 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="./frontend/css/style.css" />
+  <link rel="stylesheet" href="./frontend/css/video_intro.css" />
 </head>
 <body>
+
+  <!-- Website Entrance Video Animation -->
+  <div id="falcon-video-intro" aria-hidden="true">
+    <video id="falcon-intro-video" autoplay muted playsinline preload="auto">
+      <source src="./frontend/assets/video/Falcon_Eye_cleaned.mp4" type="video/mp4" />
+      <source src="./Falcon_Eye_cleaned.mp4" type="video/mp4" />
+    </video>
+  </div>
 
   <div id="app-container" class="sidebar-collapsed">
 
@@ -972,6 +981,7 @@
   <script src="./frontend/js/telemetry.js"></script>
   <script src="./frontend/js/demo.js"></script>
   <script src="./frontend/js/app.js"></script>
+  <script src="./frontend/js/video_intro.js"></script>
 
 </body>
 </html>
